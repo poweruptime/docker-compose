@@ -229,6 +229,15 @@ Authorization callback URL: `https://<POWERUPTIME_HOST>/api/login/oauth2/code/ke
 
 ### RabbitMQ
 
+Compose sets the broker hostname to `poweruptime-rabbitmq` so RabbitMQ reuses the same
+node name and data directory when the container is recreated. Set `RABBIT_NODE_HOSTNAME`
+in `.env` to override it. The backend still connects through `RABBIT_HOST`.
+
+**Before upgrading an existing broker**, run `docker exec poweruptime-rabbitmq hostname`
+and set `RABBIT_NODE_HOSTNAME` to that output in `.env` before recreating the container.
+Keep this value for future upgrades. Changing the hostname makes RabbitMQ use a different
+directory in the same volume, leaving existing queues and messages unavailable.
+
 | Name              | Description                                           | Default value          | Required |
 | ----------------- | ----------------------------------------------------- | ---------------------- | -------- |
 | `RABBIT_HOST`     | Hostname or IP address of the RabbitMQ server.        | `poweruptime-rabbitmq` | x        |
@@ -244,7 +253,7 @@ These configuration values only effect the System E-Mail service.
 | ------------------------ | ----------------------------------------------------------------------------- | --------------- | -------- |
 | `MAIL_ENABLED`           | Whether email functionality is enabled.                                       | `true`          | x        |
 | `MAIL_HOST`              | Hostname or IP address of the mail server.                                    |                 | x        |
-| `MAIL_PORT`              | Port number used to connect to the mail server.                               |                 | x        |
+| `MAIL_PORT`              | Port number used to connect to the mail server.                               | `587`           | x        |
 | `MAIL_USERNAME`          | Username for authenticating with the mail server.                             |                 | x        |
 | `MAIL_PASSWORD`          | Password for authenticating with the mail server.                             |                 | x        |
 | `MAIL_SECURITY`          | The type of security to use for email communication. (`NONE_STARTTLS`, `TLS`) | `NONE_STARTTLS` | x        |
